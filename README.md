@@ -24,8 +24,10 @@ runtime panics on the first backoff.
 
 Nothing else is needed. `reqwest`, `serde_json::{json, Map, Value}` and the
 `async_trait` attribute are all re-exported — reach for `frege::reqwest::Client`
-and `frege::async_trait` rather than adding your own copies, since two versions
-of `reqwest` in one tree are two different types.
+and `frege::async_trait` rather than adding your own copies. This crate is built
+on **`reqwest` 0.13**, and two major versions of it in one tree are two different
+types, which the compiler reports as the baffling `expected reqwest::Client,
+found reqwest::Client`.
 
 Before the first crates.io release, point at the repository instead:
 
@@ -312,9 +314,10 @@ backoff, and failing it gives `Error::DeadlineExceeded`. It is off by default.
 | Production | `https://frege.io` (`PRODUCTION_BASE_URL`, the default) |
 | Dev | `https://frege.uz` (`DEV_BASE_URL`) |
 
-`http_client` takes a preconfigured `reqwest::Client` if you need proxies,
-custom roots or your own connection pool. `Client` is cheap to clone — clones
-share the connection pool — so build one per process.
+`http_client` takes a preconfigured `frege::reqwest::Client` if you need proxies,
+custom roots or your own connection pool — build it from the re-export, not from
+your own `reqwest` dependency. `Client` is cheap to clone — clones share the
+connection pool — so build one per process.
 
 ### What gets retried
 
