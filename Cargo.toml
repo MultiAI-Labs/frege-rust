@@ -1,0 +1,42 @@
+[package]
+name = "frege"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Rust client for the Frege API: run a project's tools, act as a connected customer, follow long-running tasks."
+documentation = "https://docs.rs/frege"
+homepage = "https://frege.io"
+repository = "https://github.com/MultiAI-Labs/frege-rust"
+license = "MIT"
+readme = "README.md"
+keywords = ["frege", "api-bindings", "mcp", "tools", "agents"]
+categories = ["api-bindings", "web-programming::http-client"]
+exclude = [".github/"]
+
+[dependencies]
+async-trait = "0.1"
+# Already in the tree under reqwest; named directly so a response body is never
+# copied out of it and a request body clones by refcount across retries.
+bytes = "1"
+reqwest = { version = "0.13", default-features = false, features = ["http2", "system-proxy"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+wiremock = "0.6"
+
+[features]
+default = ["rustls"]
+# TLS through rustls with reqwest's own crypto provider (aws-lc-rs) and the
+# platform certificate store. No OpenSSL anywhere in the tree.
+rustls = ["reqwest/rustls"]
+# Same, minus the bundled crypto provider: for callers who install their own
+# rustls `CryptoProvider` process-wide. Building with neither feature leaves the
+# client without TLS, so https requests will fail at runtime.
+rustls-no-provider = ["reqwest/rustls-no-provider"]
+
+[package.metadata.docs.rs]
+all-features = true
